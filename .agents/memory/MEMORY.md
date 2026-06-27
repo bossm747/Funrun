@@ -1,0 +1,1 @@
+- [Canvas 2D 3D approach](canvas-2d-3d-approach.md) — WebGL blocked in Replit sandbox; use Canvas 2D perspective projection with CAM_H=70, FOCAL=250, horizonY=ch*0.60
