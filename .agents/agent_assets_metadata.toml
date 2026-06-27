@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "PRWGK0JTyOE1Jo7c9t_iK"
+uri = "file://artifacts/mockup-sandbox/public/images/runners-dramatic.jpg"
+type = "image"
+title = "marathon runners racing full bleed dramatic lighting"
