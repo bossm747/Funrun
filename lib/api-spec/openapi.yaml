@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Fly High for Charity Fun Run 2026 API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: participants
+    description: Participant operations
+  - name: registrations
+    description: Registration operations
+  - name: payments
+    description: Payment operations
+  - name: checkins
+    description: QR check-in operations
+  - name: stats
+    description: Dashboard stats and analytics
+  - name: announcements
+    description: Announcement operations
+  - name: sponsors
+    description: Sponsor operations
+  - name: raffle
+    description: Raffle operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +39,693 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── PARTICIPANTS ───────────────────────────────────────────────────────────
+  /participants:
+    get:
+      operationId: listParticipants
+      tags: [participants]
+      summary: List all participants
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: paymentStatus
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Participant"
+    post:
+      operationId: createParticipant
+      tags: [participants]
+      summary: Register a new participant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParticipantInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/{id}:
+    get:
+      operationId: getParticipant
+      tags: [participants]
+      summary: Get a participant by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Participant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+    patch:
+      operationId: updateParticipant
+      tags: [participants]
+      summary: Update a participant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParticipantUpdate"
+      responses:
+        "200":
+          description: Updated participant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/{id}/approve:
+    post:
+      operationId: approveParticipant
+      tags: [participants]
+      summary: Approve a participant registration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/{id}/reject:
+    post:
+      operationId: rejectParticipant
+      tags: [participants]
+      summary: Reject a participant registration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/{id}/assign-bib:
+    post:
+      operationId: assignBib
+      tags: [participants]
+      summary: Assign a bib number to a participant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BibAssignment"
+      responses:
+        "200":
+          description: Bib assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  # ─── PAYMENTS ────────────────────────────────────────────────────────────────
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List all payments
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      summary: Submit a payment record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}/verify:
+    post:
+      operationId: verifyPayment
+      tags: [payments]
+      summary: Verify / approve a payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}/reject:
+    post:
+      operationId: rejectPayment
+      tags: [payments]
+      summary: Reject a payment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  # ─── CHECK-INS ───────────────────────────────────────────────────────────────
+  /checkins:
+    get:
+      operationId: listCheckins
+      tags: [checkins]
+      summary: List all check-ins
+      responses:
+        "200":
+          description: List of check-ins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Checkin"
+    post:
+      operationId: createCheckin
+      tags: [checkins]
+      summary: Check in a participant via QR or manual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckinInput"
+      responses:
+        "200":
+          description: Checked in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinResult"
+
+  # ─── STATS / ANALYTICS ───────────────────────────────────────────────────────
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Get event overview stats (totals, revenue, slots)
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /stats/registrations-by-day:
+    get:
+      operationId: getRegistrationsByDay
+      tags: [stats]
+      summary: Daily registration counts for chart
+      responses:
+        "200":
+          description: Daily registration data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyStat"
+
+  /stats/category-distribution:
+    get:
+      operationId: getCategoryDistribution
+      tags: [stats]
+      summary: Participant count per category
+      responses:
+        "200":
+          description: Category distribution
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryStat"
+
+  /stats/payment-summary:
+    get:
+      operationId: getPaymentSummary
+      tags: [stats]
+      summary: Payment status breakdown and revenue by method
+      responses:
+        "200":
+          description: Payment summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentSummary"
+
+  /stats/shirt-sizes:
+    get:
+      operationId: getShirtSizeBreakdown
+      tags: [stats]
+      summary: Shirt size distribution
+      responses:
+        "200":
+          description: Shirt size data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShirtSizeStat"
+
+  # ─── ANNOUNCEMENTS ───────────────────────────────────────────────────────────
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List all announcements
+      responses:
+        "200":
+          description: Announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  # ─── SPONSORS ────────────────────────────────────────────────────────────────
+  /sponsors:
+    get:
+      operationId: listSponsors
+      tags: [sponsors]
+      summary: List all sponsors
+      responses:
+        "200":
+          description: Sponsors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sponsor"
+    post:
+      operationId: createSponsor
+      tags: [sponsors]
+      summary: Add a sponsor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SponsorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sponsor"
+
+  # ─── RAFFLE ──────────────────────────────────────────────────────────────────
+  /raffle/entries:
+    get:
+      operationId: listRaffleEntries
+      tags: [raffle]
+      summary: List raffle entries
+      responses:
+        "200":
+          description: Raffle entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RaffleEntry"
+
+  /raffle/draw:
+    post:
+      operationId: drawRaffle
+      tags: [raffle]
+      summary: Draw a raffle winner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RaffleDrawInput"
+      responses:
+        "200":
+          description: Winner drawn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RaffleWinner"
+
+  /raffle/winners:
+    get:
+      operationId: listRaffleWinners
+      tags: [raffle]
+      summary: List raffle winners
+      responses:
+        "200":
+          description: Raffle winners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RaffleWinner"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
 
+    Participant:
+      type: object
+      required: [id, fullName, email, mobile, gender, birthday, address, category, shirtSize, paymentMethod, status, paymentStatus, createdAt]
+      properties:
+        id: { type: integer }
+        registrationNumber: { type: ["string", "null"] }
+        fullName: { type: string }
+        email: { type: string }
+        mobile: { type: string }
+        gender: { type: string }
+        birthday: { type: string }
+        address: { type: string }
+        category: { type: string }
+        shirtSize: { type: string }
+        emergencyName: { type: string }
+        emergencyRelationship: { type: string }
+        emergencyNumber: { type: string }
+        paymentMethod: { type: string }
+        paymentStatus: { type: string }
+        status: { type: string }
+        bibNumber: { type: ["string", "null"] }
+        checkedIn: { type: boolean }
+        checkedInAt: { type: ["string", "null"] }
+        waiverSigned: { type: boolean }
+        receiptUrl: { type: ["string", "null"] }
+        qrCode: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    ParticipantInput:
+      type: object
+      required: [fullName, email, mobile, gender, birthday, address, category, shirtSize, emergencyName, emergencyRelationship, emergencyNumber, paymentMethod, waiverSigned]
+      properties:
+        fullName: { type: string }
+        email: { type: string }
+        mobile: { type: string }
+        gender: { type: string }
+        birthday: { type: string }
+        address: { type: string }
+        category: { type: string }
+        shirtSize: { type: string }
+        emergencyName: { type: string }
+        emergencyRelationship: { type: string }
+        emergencyNumber: { type: string }
+        paymentMethod: { type: string }
+        waiverSigned: { type: boolean }
+        receiptUrl: { type: ["string", "null"] }
+
+    ParticipantUpdate:
+      type: object
+      properties:
+        fullName: { type: string }
+        email: { type: string }
+        mobile: { type: string }
+        gender: { type: string }
+        birthday: { type: string }
+        address: { type: string }
+        category: { type: string }
+        shirtSize: { type: string }
+        emergencyName: { type: string }
+        emergencyRelationship: { type: string }
+        emergencyNumber: { type: string }
+
+    BibAssignment:
+      type: object
+      required: [bibNumber]
+      properties:
+        bibNumber: { type: string }
+
+    Payment:
+      type: object
+      required: [id, participantId, amount, method, status, createdAt]
+      properties:
+        id: { type: integer }
+        participantId: { type: integer }
+        participantName: { type: ["string", "null"] }
+        amount: { type: number }
+        method: { type: string }
+        status: { type: string }
+        receiptUrl: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string }
+        verifiedAt: { type: ["string", "null"] }
+
+    PaymentInput:
+      type: object
+      required: [participantId, amount, method]
+      properties:
+        participantId: { type: integer }
+        amount: { type: number }
+        method: { type: string }
+        receiptUrl: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    Checkin:
+      type: object
+      required: [id, participantId, checkedInAt]
+      properties:
+        id: { type: integer }
+        participantId: { type: integer }
+        participantName: { type: string }
+        bibNumber: { type: ["string", "null"] }
+        category: { type: string }
+        checkedInAt: { type: string }
+        method: { type: string }
+
+    CheckinInput:
+      type: object
+      properties:
+        qrCode: { type: ["string", "null"] }
+        participantId: { type: ["integer", "null"] }
+        bibNumber: { type: ["string", "null"] }
+
+    CheckinResult:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        participant: { $ref: "#/components/schemas/Participant" }
+        alreadyCheckedIn: { type: boolean }
+
+    StatsOverview:
+      type: object
+      required: [totalParticipants, totalRevenue, availableSlots, totalSlots, pendingPayments, approvedParticipants, checkedIn, category3km, category5km, category10km, categoryVip]
+      properties:
+        totalParticipants: { type: integer }
+        totalRevenue: { type: number }
+        availableSlots: { type: integer }
+        totalSlots: { type: integer }
+        pendingPayments: { type: integer }
+        approvedParticipants: { type: integer }
+        checkedIn: { type: integer }
+        category3km: { type: integer }
+        category5km: { type: integer }
+        category10km: { type: integer }
+        categoryVip: { type: integer }
+
+    DailyStat:
+      type: object
+      required: [date, count]
+      properties:
+        date: { type: string }
+        count: { type: integer }
+
+    CategoryStat:
+      type: object
+      required: [category, count, fee]
+      properties:
+        category: { type: string }
+        count: { type: integer }
+        fee: { type: number }
+
+    PaymentSummary:
+      type: object
+      required: [totalRevenue, pendingCount, approvedCount, rejectedCount, byMethod]
+      properties:
+        totalRevenue: { type: number }
+        pendingCount: { type: integer }
+        approvedCount: { type: integer }
+        rejectedCount: { type: integer }
+        byMethod:
+          type: array
+          items:
+            type: object
+            required: [method, count, amount]
+            properties:
+              method: { type: string }
+              count: { type: integer }
+              amount: { type: number }
+
+    ShirtSizeStat:
+      type: object
+      required: [size, count]
+      properties:
+        size: { type: string }
+        count: { type: integer }
+
+    Announcement:
+      type: object
+      required: [id, title, body, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        body: { type: string }
+        priority: { type: string }
+        createdAt: { type: string }
+
+    AnnouncementInput:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string }
+        body: { type: string }
+        priority: { type: string }
+
+    Sponsor:
+      type: object
+      required: [id, name, tier, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        logoUrl: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        tier: { type: string }
+        createdAt: { type: string }
+
+    SponsorInput:
+      type: object
+      required: [name, tier]
+      properties:
+        name: { type: string }
+        logoUrl: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        tier: { type: string }
+
+    RaffleEntry:
+      type: object
+      required: [id, participantId, raffleNumber]
+      properties:
+        id: { type: integer }
+        participantId: { type: integer }
+        participantName: { type: string }
+        raffleNumber: { type: string }
+
+    RaffleDrawInput:
+      type: object
+      required: [prize]
+      properties:
+        prize: { type: string }
+
+    RaffleWinner:
+      type: object
+      required: [id, raffleEntryId, prize, drawnAt]
+      properties:
+        id: { type: integer }
+        raffleEntryId: { type: integer }
+        participantName: { type: string }
+        raffleNumber: { type: string }
+        prize: { type: string }
+        drawnAt: { type: string }

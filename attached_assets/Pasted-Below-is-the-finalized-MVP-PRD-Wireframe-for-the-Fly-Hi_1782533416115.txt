@@ -1,0 +1,669 @@
+Below is the finalized MVP PRD + Wireframe for the Fly High for Charity Fun Run 2026. It is designed to be handed directly to Cursor, Claude Code, Lovable, v0, or a development team.
+
+⸻
+
+Product Requirements Document (PRD)
+
+Fly High for Charity Fun Run 2026
+
+Organizer
+Batangas City Supreme Gentlefolks Eagles Club
+
+Official Theme
+
+Fly High for Charity
+Run • Reconnect • Restore
+
+⸻
+
+Objective
+
+Create a modern event management platform that replaces Google Forms with a complete registration, payment, QR ticketing, race management, and admin system.
+
+The system must feel premium, trustworthy, and suitable for a national charity event.
+
+⸻
+
+User Roles
+
+Visitor
+
+* View landing page
+* View event details
+* Register
+* Pay
+* Download race pass
+
+⸻
+
+Participant
+
+* Login
+* View registration
+* Download QR Pass
+* View payment status
+* Edit profile before approval
+* Download certificate after event
+
+⸻
+
+Event Staff
+
+* QR Check-in
+* Search participants
+* Manual check-in
+* Assign bib
+* Verify payment
+
+⸻
+
+Admin
+
+Full management access.
+
+⸻
+
+Color Palette
+
+Primary
+
+Navy Blue
+
+Gold
+
+White
+
+Accent
+
+Philippine Eagle Brown
+
+Dark Gray
+
+⸻
+
+Branding
+
+Official Eagles Club Logo
+
+Philippine Eagle
+
+Gold Laurel
+
+Austin R Garage
+
+PlataPay
+
+⸻
+
+Landing Page
+
+⸻
+
+Hero
+
+Large Eagle
+
+Event Title
+
+Countdown
+
+Register Button
+
+Animated Background
+
+Stats
+
+350 Registered
+₱125,000 Raised
+3 Categories
+2 Sponsors
+
+⸻
+
+About Event
+
+Mission
+
+History
+
+Community Outreach
+
+Gallery
+
+Sponsors
+
+Location
+
+FAQ
+
+Register CTA
+
+⸻
+
+Registration Flow
+
+Step 1
+
+Personal Information
+
+* Full Name
+* Birthday
+* Gender
+* Address
+* Mobile
+* Email
+
+⸻
+
+Step 2
+
+Emergency Contact
+
+Name
+
+Relationship
+
+Number
+
+⸻
+
+Step 3
+
+Choose Category
+
+3 KM
+
+5 KM
+
+10 KM
+
+VIP
+
+⸻
+
+Step 4
+
+Shirt
+
+Size
+
+XS
+
+S
+
+M
+
+L
+
+XL
+
+XXL
+
+⸻
+
+Step 5
+
+Payment
+
+GCash
+
+Bank
+
+Cash
+
+Upload Receipt
+
+⸻
+
+Step 6
+
+Waiver
+
+Checkbox
+
+Digital Signature
+
+⸻
+
+Step 7
+
+Confirmation
+
+Registration Number
+
+QR Code
+
+Download Pass
+
+⸻
+
+Participant Dashboard
+
+Header
+
+Good Morning Marc
+
+Cards
+
+Registration Status
+
+Payment Status
+
+Race Category
+
+Countdown
+
+Buttons
+
+Download QR
+
+Download Receipt
+
+Update Profile
+
+⸻
+
+Race Pass
+
+Contains
+
+QR
+
+Bib Number
+
+Participant Name
+
+Category
+
+Emergency Contact
+
+Organizer Logo
+
+Sponsors
+
+⸻
+
+Event Information
+
+Race Categories
+
+Fees
+
+Inclusions
+
+Route Map
+
+Parking
+
+Assembly Area
+
+Aid Stations
+
+Medical Tent
+
+Rules
+
+⸻
+
+Race Kit
+
+Interactive Cards
+
+Singlet
+
+Bib
+
+Medal
+
+Neck Tube
+
+Certificate
+
+Snacks
+
+⸻
+
+Live Dashboard
+
+Participants
+
+Revenue
+
+Available Slots
+
+Categories
+
+Payments
+
+Sponsors
+
+⸻
+
+Charts
+
+Registrations
+
+Payments
+
+Category Distribution
+
+Daily Registrations
+
+⸻
+
+Participant Table
+
+Search
+
+Filter
+
+Export
+
+Approve
+
+Reject
+
+Transfer Category
+
+Assign Bib
+
+Send SMS
+
+Send Email
+
+⸻
+
+QR Check-in
+
+Camera Scanner
+
+Success Screen
+
+✓ Checked In
+Juan Dela Cruz
+Bib 0321
+5 KM
+06:03 AM
+
+Duplicate detection
+
+Offline mode
+
+⸻
+
+Bib Generator
+
+Auto numbering
+
+0001
+
+0002
+
+0003
+
+Sponsor logos
+
+QR
+
+Category Color
+
+⸻
+
+Certificate Generator
+
+After Finish
+
+Auto Name
+
+Auto Category
+
+Auto Time
+
+Download PDF
+
+⸻
+
+Raffle Module
+
+Assign raffle numbers
+
+Random picker
+
+Winner history
+
+Prize inventory
+
+⸻
+
+Merchandise
+
+Extra Singlet
+
+Cap
+
+Neck Tube
+
+Sticker
+
+Donation
+
+⸻
+
+Sponsor Module
+
+Sponsor Logos
+
+Packages
+
+Analytics
+
+Clicks
+
+Visibility
+
+⸻
+
+Announcement Center
+
+Push Notification
+
+SMS
+
+Email
+
+Facebook Link
+
+⸻
+
+Reports
+
+Excel
+
+CSV
+
+Revenue
+
+Participants
+
+Check-in
+
+Shirt Sizes
+
+Medals
+
+Sponsors
+
+⸻
+
+Payment Providers
+
+PlataPay
+
+GCash
+
+Bank Transfer
+
+Manual Approval
+
+⸻
+
+Database
+
+Users
+
+Participants
+
+Categories
+
+Payments
+
+Shirt Sizes
+
+Bib Numbers
+
+Certificates
+
+Sponsors
+
+Announcements
+
+Raffle Entries
+
+Check-ins
+
+⸻
+
+Tech Stack
+
+Next.js
+
+Tailwind
+
+shadcn/ui
+
+Supabase
+
+Storage
+
+Realtime
+
+QR Generator
+
+PDF Generator
+
+PWA
+
+⸻
+
+Mobile First
+
+Everything optimized for phones.
+
+⸻
+
+Wireframe
+
+Landing
+
+-------------------------------------
+LOGO
+MENU
+REGISTER
+-------------------------------------
+FLY HIGH
+FOR CHARITY
+FUN RUN
+Countdown
+[ Register ]
+-------------------------------------
+Stats
+Participants
+Raised
+Categories
+Sponsors
+-------------------------------------
+Race Categories
+3 KM
+5 KM
+10 KM
+-------------------------------------
+Race Kit
+Singlet
+Bib
+Medal
+Certificate
+-------------------------------------
+Schedule
+Map
+Sponsors
+Gallery
+FAQ
+Footer
+
+⸻
+
+Registration
+
+Progress
+1 2 3 4 5 6
+------------------------
+Personal Details
+Next
+
+⸻
+
+Dashboard
+
+Welcome Marc
+QR PASS
+Payment Approved
+Category
+5 KM
+Countdown
+Download QR
+Download Certificate
+
+⸻
+
+Admin
+
+Sidebar
+Dashboard
+Participants
+Payments
+Check-in
+Bib
+Sponsors
+Reports
+Settings
+-------------------------
+Charts
+Participants
+Revenue
+Search
+Table
+
+⸻
+
+QR Scanner
+
+Scan Camera
+✓ Success
+Participant
+Bib
+Category
+Time
+
+Future Roadmap (Phase 2)
+
+* AI chatbot for participant inquiries
+* Face recognition check-in
+* Live race timing integration
+* Live leaderboard
+* Photo finder by bib number
+* Apple Wallet / Google Wallet race pass
+* Volunteer management
+* Medical incident logging
+* Multi-event support for future Eagles activities
+
+This PRD provides a solid foundation for building a production-ready event platform while remaining extensible for future charity runs and other Eagles Club events.

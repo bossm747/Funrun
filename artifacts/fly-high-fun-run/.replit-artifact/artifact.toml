@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Fly High for Charity Fun Run 2026"
+version = "1.0.0"
+id = "artifacts/fly-high-fun-run"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18122
+
+[services.development]
+run = "pnpm --filter @workspace/fly-high-fun-run run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fly-high-fun-run", "run", "build" ]
+publicDir = "artifacts/fly-high-fun-run/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18122"
+BASE_PATH = "/"
