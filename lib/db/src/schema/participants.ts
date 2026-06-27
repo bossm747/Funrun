@@ -1,4 +1,4 @@
-import { pgTable, serial, text, boolean, timestamp, decimal } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -11,17 +11,19 @@ export const participantsTable = pgTable("participants", {
   gender: text("gender").notNull(),
   birthday: text("birthday").notNull(),
   address: text("address").notNull(),
-  category: text("category").notNull(), // 3KM, 5KM, 10KM, VIP
-  shirtSize: text("shirt_size").notNull(), // XS, S, M, L, XL, XXL
+  category: text("category").notNull(),
+  shirtSize: text("shirt_size").notNull(),
   emergencyName: text("emergency_name").notNull(),
   emergencyRelationship: text("emergency_relationship").notNull(),
   emergencyNumber: text("emergency_number").notNull(),
-  paymentMethod: text("payment_method").notNull(), // GCash, BankTransfer, Cash
-  paymentStatus: text("payment_status").notNull().default("pending"), // pending, approved, rejected
-  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  paymentMethod: text("payment_method").notNull(),
+  paymentStatus: text("payment_status").notNull().default("pending"),
+  status: text("status").notNull().default("pending"),
+  rejectionReason: text("rejection_reason"),
   bibNumber: text("bib_number"),
   checkedIn: boolean("checked_in").notNull().default(false),
   checkedInAt: timestamp("checked_in_at"),
+  kitIssued: boolean("kit_issued").notNull().default(false),
   waiverSigned: boolean("waiver_signed").notNull().default(false),
   receiptUrl: text("receipt_url"),
   qrCode: text("qr_code"),
@@ -34,9 +36,11 @@ export const insertParticipantSchema = createInsertSchema(participantsTable).omi
   registrationNumber: true,
   paymentStatus: true,
   status: true,
+  rejectionReason: true,
   bibNumber: true,
   checkedIn: true,
   checkedInAt: true,
+  kitIssued: true,
   qrCode: true,
   createdAt: true,
   updatedAt: true,

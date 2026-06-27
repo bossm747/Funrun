@@ -11,8 +11,6 @@ tags:
     description: Health operations
   - name: participants
     description: Participant operations
-  - name: registrations
-    description: Registration operations
   - name: payments
     description: Payment operations
   - name: checkins
@@ -25,6 +23,14 @@ tags:
     description: Sponsor operations
   - name: raffle
     description: Raffle operations
+  - name: incidents
+    description: Incident logging operations
+  - name: merchandise
+    description: Merchandise inventory operations
+  - name: certificates
+    description: Certificate operations
+  - name: staff
+    description: Staff operations
 
 paths:
   /healthz:
@@ -125,6 +131,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Participant"
+    delete:
+      operationId: deleteParticipant
+      tags: [participants]
+      summary: Delete a participant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success: { type: boolean }
 
   /participants/{id}/approve:
     post:
@@ -148,15 +173,69 @@ paths:
     post:
       operationId: rejectParticipant
       tags: [participants]
-      summary: Reject a participant registration
+      summary: Reject a participant registration with optional reason
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectInput"
       responses:
         "200":
           description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/{id}/resubmit:
+    post:
+      operationId: resubmitPayment
+      tags: [participants]
+      summary: Resubmit payment after rejection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResubmitInput"
+      responses:
+        "200":
+          description: Resubmitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Participant"
+
+  /participants/{id}/transfer-category:
+    post:
+      operationId: transferCategory
+      tags: [participants]
+      summary: Transfer participant to a different category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferCategoryInput"
+      responses:
+        "200":
+          description: Transferred
           content:
             application/json:
               schema:
@@ -291,6 +370,127 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CheckinResult"
+
+  # ─── INCIDENTS ───────────────────────────────────────────────────────────────
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all incidents
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Log an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  # ─── MERCHANDISE ─────────────────────────────────────────────────────────────
+  /merchandise:
+    get:
+      operationId: listMerchandise
+      tags: [merchandise]
+      summary: List all merchandise inventory items
+      responses:
+        "200":
+          description: Merchandise list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MerchandiseItem"
+
+  /merchandise/{id}/release:
+    post:
+      operationId: releaseMerchandise
+      tags: [merchandise]
+      summary: Record release of a merchandise item (race kit distribution)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MerchandiseReleaseInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MerchandiseItem"
+
+  # ─── CERTIFICATES ────────────────────────────────────────────────────────────
+  /certificates:
+    get:
+      operationId: listCertificates
+      tags: [certificates]
+      summary: List all generated certificates
+      responses:
+        "200":
+          description: Certificates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Certificate"
+
+  /certificates/generate/{participantId}:
+    post:
+      operationId: generateCertificate
+      tags: [certificates]
+      summary: Generate a certificate for a participant
+      parameters:
+        - name: participantId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Certificate generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Certificate"
+
+  # ─── STAFF ───────────────────────────────────────────────────────────────────
+  /staff/overview:
+    get:
+      operationId: getStaffOverview
+      tags: [staff]
+      summary: Morning operations overview for event staff
+      responses:
+        "200":
+          description: Staff overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffOverview"
 
   # ─── STATS / ANALYTICS ───────────────────────────────────────────────────────
   /stats/overview:
@@ -508,9 +708,11 @@ components:
         paymentMethod: { type: string }
         paymentStatus: { type: string }
         status: { type: string }
+        rejectionReason: { type: ["string", "null"] }
         bibNumber: { type: ["string", "null"] }
         checkedIn: { type: boolean }
         checkedInAt: { type: ["string", "null"] }
+        kitIssued: { type: boolean }
         waiverSigned: { type: boolean }
         receiptUrl: { type: ["string", "null"] }
         qrCode: { type: ["string", "null"] }
@@ -550,6 +752,23 @@ components:
         emergencyName: { type: string }
         emergencyRelationship: { type: string }
         emergencyNumber: { type: string }
+
+    RejectInput:
+      type: object
+      properties:
+        reason: { type: ["string", "null"] }
+
+    ResubmitInput:
+      type: object
+      required: [receiptUrl]
+      properties:
+        receiptUrl: { type: string }
+
+    TransferCategoryInput:
+      type: object
+      required: [category]
+      properties:
+        category: { type: string }
 
     BibAssignment:
       type: object
@@ -609,6 +828,76 @@ components:
         message: { type: string }
         participant: { $ref: "#/components/schemas/Participant" }
         alreadyCheckedIn: { type: boolean }
+
+    Incident:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id: { type: integer }
+        participantId: { type: ["integer", "null"] }
+        participantName: { type: ["string", "null"] }
+        type: { type: string }
+        description: { type: string }
+        resolvedAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    IncidentInput:
+      type: object
+      required: [type, description]
+      properties:
+        participantId: { type: ["integer", "null"] }
+        type: { type: string }
+        description: { type: string }
+
+    MerchandiseItem:
+      type: object
+      required: [id, name, category, totalStock, released, reserved]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        totalStock: { type: integer }
+        released: { type: integer }
+        reserved: { type: integer }
+        remaining: { type: integer }
+
+    MerchandiseReleaseInput:
+      type: object
+      required: [quantity]
+      properties:
+        quantity: { type: integer }
+        participantId: { type: ["integer", "null"] }
+
+    Certificate:
+      type: object
+      required: [id, participantId, participantName, category, generatedAt]
+      properties:
+        id: { type: integer }
+        participantId: { type: integer }
+        participantName: { type: string }
+        category: { type: string }
+        finishTime: { type: ["string", "null"] }
+        generatedAt: { type: string }
+        downloadUrl: { type: ["string", "null"] }
+
+    StaffOverview:
+      type: object
+      required: [totalToday, pendingCheckins, checkedIn, walkInCount, pendingPayments, categoryBreakdown]
+      properties:
+        totalToday: { type: integer }
+        pendingCheckins: { type: integer }
+        checkedIn: { type: integer }
+        walkInCount: { type: integer }
+        pendingPayments: { type: integer }
+        categoryBreakdown:
+          type: array
+          items:
+            type: object
+            required: [category, total, checkedIn]
+            properties:
+              category: { type: string }
+              total: { type: integer }
+              checkedIn: { type: integer }
 
     StatsOverview:
       type: object

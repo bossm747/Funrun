@@ -1,19 +1,22 @@
 import { useState } from "react";
-import { useListParticipants, useApproveParticipant, useRejectParticipant, useAssignBib } from "@workspace/api-client-react";
+import { Link, useLocation } from "wouter";
+import { useListParticipants, useApproveParticipant, useRejectParticipant, useAssignBib, useDeleteParticipant, useTransferCategory } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Download, Check, X, Tag } from "lucide-react";
+import { Search, Download, Check, X, Tag, Trash2, ArrowRightLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function Participants() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
+  const [, setLocation] = useLocation();
   
   const { data: participants, isLoading } = useListParticipants({
     search: search || undefined,
@@ -25,9 +28,12 @@ export default function Participants() {
   const approve = useApproveParticipant();
   const reject = useRejectParticipant();
   const assignBib = useAssignBib();
+  const deleteParticipant = useDeleteParticipant();
+  const transfer = useTransferCategory();
   const { toast } = useToast();
 
-  const handleApprove = (id: number) => {
+  const handleApprove = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
     approve.mutate({ id }, {
       onSuccess: () => {
         toast({ title: "Participant approved" });
@@ -36,10 +42,33 @@ export default function Participants() {
     });
   };
 
-  const handleReject = (id: number) => {
+  const handleReject = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
     reject.mutate({ id }, {
       onSuccess: () => {
         toast({ title: "Participant rejected" });
+        queryClient.invalidateQueries({ queryKey: ["/api/participants"] });
+      }
+    });
+  };
+
+  const handleDelete = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
+    deleteParticipant.mutate({ id }, {
+      onSuccess: () => {
+        toast({ title: "Participant deleted" });
+        queryClient.invalidateQueries({ queryKey: ["/api/participants"] });
+      }
+    });
+  };
+
+  const handleTransfer = (e: React.FormEvent, id: number) => {
+    e.preventDefault();
+    const fd = new FormData(e.target as HTMLFormElement);
+    const cat = fd.get("category") as string;
+    transfer.mutate({ id, data: { category: cat } }, {
+      onSuccess: () => {
+        toast({ title: "Category transferred" });
         queryClient.invalidateQueries({ queryKey: ["/api/participants"] });
       }
     });
@@ -132,7 +161,7 @@ export default function Participants() {
               </TableRow>
             ) : (
               participants?.map((p) => (
-                <TableRow key={p.id} className="border-white/10">
+                <TableRow key={p.id} className="border-white/10 hover:bg-white/5 cursor-pointer" onClick={() => setLocation(`/admin/participants/${p.id}`)}>
                   <TableCell className="font-mono text-xs">{p.registrationNumber || `BHFC-${p.id}`}</TableCell>
                   <TableCell>
                     <div className="font-medium">{p.fullName}</div>
@@ -167,13 +196,13 @@ export default function Participants() {
                       <span className="text-xs text-muted-foreground">Unassigned</span>
                     )}
                   </TableCell>
-                  <TableCell className="text-right space-x-2">
+                  <TableCell className="text-right space-x-2" onClick={e => e.stopPropagation()}>
                     {p.status === 'pending' && (
                       <>
-                        <Button size="icon" variant="ghost" className="h-8 w-8 text-green-500 hover:bg-green-500/10 hover:text-green-500" onClick={() => handleApprove(p.id)}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-green-500 hover:bg-green-500/10 hover:text-green-500" onClick={(e) => handleApprove(e, p.id)}>
                           <Check className="w-4 h-4" />
                         </Button>
-                        <Button size="icon" variant="ghost" className="h-8 w-8 text-red-500 hover:bg-red-500/10 hover:text-red-500" onClick={() => handleReject(p.id)}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-red-500 hover:bg-red-500/10 hover:text-red-500" onClick={(e) => handleReject(e, p.id)}>
                           <X className="w-4 h-4" />
                         </Button>
                       </>
@@ -181,8 +210,8 @@ export default function Participants() {
                     {p.status === 'approved' && !p.bibNumber && (
                       <Dialog>
                         <DialogTrigger asChild>
-                          <Button size="sm" variant="outline" className="h-8">
-                            <Tag className="w-4 h-4 mr-2" /> Assign Bib
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-primary hover:bg-primary/10">
+                            <Tag className="w-4 h-4" />
                           </Button>
                         </DialogTrigger>
                         <DialogContent>
@@ -210,6 +239,47 @@ export default function Participants() {
                         </DialogContent>
                       </Dialog>
                     )}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-white/10">
+                          <ArrowRightLeft className="w-4 h-4" />
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Transfer Category</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={(e) => handleTransfer(e, p.id)} className="space-y-4 pt-4">
+                          <Select name="category" defaultValue={p.category}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="3KM">3KM</SelectItem>
+                              <SelectItem value="5KM">5KM</SelectItem>
+                              <SelectItem value="10KM">10KM</SelectItem>
+                              <SelectItem value="VIP">VIP</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button type="submit" className="w-full">Transfer</Button>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-red-500 hover:bg-red-500/10 hover:text-red-500">
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Participant?</AlertDialogTitle>
+                          <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction className="bg-red-600" onClick={(e) => handleDelete(e as any, p.id)}>Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))

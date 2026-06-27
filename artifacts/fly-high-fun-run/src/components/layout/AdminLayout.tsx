@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Users, CreditCard, ScanLine, Ticket, Megaphone, HandHeart, FileText, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, CreditCard, ScanLine, Ticket, Megaphone, HandHeart, FileText, Package, Award, LogOut } from "lucide-react";
 import logoPng from "@assets/IMG_6497_Background_Removed_1782533412177.png";
 
 const NAV_ITEMS = [
@@ -10,6 +10,9 @@ const NAV_ITEMS = [
   { href: "/admin/raffle", label: "Raffle", icon: Ticket },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { href: "/admin/sponsors", label: "Sponsors", icon: HandHeart },
+  { href: "/admin/merchandise", label: "Merchandise", icon: Package },
+  { href: "/admin/certificates", label: "Certificates", icon: Award },
+  { href: "/admin/reports", label: "Reports", icon: FileText },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {

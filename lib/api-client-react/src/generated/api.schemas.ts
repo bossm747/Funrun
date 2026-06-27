@@ -28,10 +28,13 @@ export interface Participant {
   paymentStatus: string;
   status: string;
   /** @nullable */
+  rejectionReason?: string | null;
+  /** @nullable */
   bibNumber?: string | null;
   checkedIn?: boolean;
   /** @nullable */
   checkedInAt?: string | null;
+  kitIssued?: boolean;
   waiverSigned?: boolean;
   /** @nullable */
   receiptUrl?: string | null;
@@ -72,6 +75,19 @@ export interface ParticipantUpdate {
   emergencyName?: string;
   emergencyRelationship?: string;
   emergencyNumber?: string;
+}
+
+export interface RejectInput {
+  /** @nullable */
+  reason?: string | null;
+}
+
+export interface ResubmitInput {
+  receiptUrl: string;
+}
+
+export interface TransferCategoryInput {
+  category: string;
 }
 
 export interface BibAssignment {
@@ -130,6 +146,69 @@ export interface CheckinResult {
   message: string;
   participant?: Participant;
   alreadyCheckedIn?: boolean;
+}
+
+export interface Incident {
+  id: number;
+  /** @nullable */
+  participantId?: number | null;
+  /** @nullable */
+  participantName?: string | null;
+  type: string;
+  description: string;
+  /** @nullable */
+  resolvedAt?: string | null;
+  createdAt: string;
+}
+
+export interface IncidentInput {
+  /** @nullable */
+  participantId?: number | null;
+  type: string;
+  description: string;
+}
+
+export interface MerchandiseItem {
+  id: number;
+  name: string;
+  category: string;
+  totalStock: number;
+  released: number;
+  reserved: number;
+  remaining?: number;
+}
+
+export interface MerchandiseReleaseInput {
+  quantity: number;
+  /** @nullable */
+  participantId?: number | null;
+}
+
+export interface Certificate {
+  id: number;
+  participantId: number;
+  participantName: string;
+  category: string;
+  /** @nullable */
+  finishTime?: string | null;
+  generatedAt: string;
+  /** @nullable */
+  downloadUrl?: string | null;
+}
+
+export type StaffOverviewCategoryBreakdownItem = {
+  category: string;
+  total: number;
+  checkedIn: number;
+};
+
+export interface StaffOverview {
+  totalToday: number;
+  pendingCheckins: number;
+  checkedIn: number;
+  walkInCount: number;
+  pendingPayments: number;
+  categoryBreakdown: StaffOverviewCategoryBreakdownItem[];
 }
 
 export interface StatsOverview {
@@ -235,6 +314,10 @@ search?: string;
 category?: string;
 status?: string;
 paymentStatus?: string;
+};
+
+export type DeleteParticipant200 = {
+  success: boolean;
 };
 
 export type ListPaymentsParams = {

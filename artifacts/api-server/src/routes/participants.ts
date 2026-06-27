@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { db, participantsTable, paymentsTable } from "@workspace/db";
-import { eq, ilike, or, and } from "drizzle-orm";
-import { CreateParticipantBody, UpdateParticipantBody, AssignBibBody, ListParticipantsQueryParams } from "@workspace/api-zod";
+import { db, participantsTable, paymentsTable, raffleEntriesTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { CreateParticipantBody, UpdateParticipantBody, AssignBibBody, RejectParticipantBody, ResubmitPaymentBody, TransferCategoryBody } from "@workspace/api-zod";
 
 export const participantsRouter = Router();
 
@@ -16,34 +16,26 @@ function generateQrCode(registrationNumber: string): string {
 // GET /participants
 participantsRouter.get("/", async (req, res) => {
   try {
-    const query = req.query as Record<string, string>;
     let participants = await db.select().from(participantsTable);
+    const q = req.query as Record<string, string>;
 
-    if (query.search) {
-      const search = query.search.toLowerCase();
+    if (q.search) {
+      const s = q.search.toLowerCase();
       participants = participants.filter(
         (p) =>
-          p.fullName.toLowerCase().includes(search) ||
-          p.email.toLowerCase().includes(search) ||
-          (p.registrationNumber?.toLowerCase().includes(search) ?? false) ||
-          (p.bibNumber?.toLowerCase().includes(search) ?? false)
+          p.fullName.toLowerCase().includes(s) ||
+          p.email.toLowerCase().includes(s) ||
+          (p.registrationNumber?.toLowerCase().includes(s) ?? false) ||
+          (p.bibNumber?.toLowerCase().includes(s) ?? false) ||
+          p.mobile.includes(s)
       );
     }
-
-    if (query.category) {
-      participants = participants.filter((p) => p.category === query.category);
-    }
-
-    if (query.status) {
-      participants = participants.filter((p) => p.status === query.status);
-    }
-
-    if (query.paymentStatus) {
-      participants = participants.filter((p) => p.paymentStatus === query.paymentStatus);
-    }
+    if (q.category) participants = participants.filter((p) => p.category === q.category);
+    if (q.status) participants = participants.filter((p) => p.status === q.status);
+    if (q.paymentStatus) participants = participants.filter((p) => p.paymentStatus === q.paymentStatus);
 
     res.json(participants);
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: "Failed to list participants" });
   }
 });
@@ -52,9 +44,7 @@ participantsRouter.get("/", async (req, res) => {
 participantsRouter.post("/", async (req, res) => {
   try {
     const parsed = CreateParticipantBody.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: "Invalid data", details: parsed.error });
-    }
+    if (!parsed.success) return res.status(400).json({ error: "Invalid data", details: parsed.error });
 
     const data = parsed.data;
     const [participant] = await db
@@ -79,7 +69,6 @@ participantsRouter.post("/", async (req, res) => {
       })
       .returning();
 
-    // Generate registration number and QR code
     const registrationNumber = generateRegistrationNumber(participant.id);
     const qrCode = generateQrCode(registrationNumber);
 
@@ -89,13 +78,7 @@ participantsRouter.post("/", async (req, res) => {
       .where(eq(participantsTable.id, participant.id))
       .returning();
 
-    // Create a payment record
-    const categoryFees: Record<string, number> = {
-      "3KM": 500,
-      "5KM": 700,
-      "10KM": 900,
-      VIP: 1500,
-    };
+    const categoryFees: Record<string, number> = { "3KM": 500, "5KM": 700, "10KM": 900, VIP: 1500 };
     await db.insert(paymentsTable).values({
       participantId: participant.id,
       amount: String(categoryFees[data.category] ?? 500),
@@ -104,8 +87,6 @@ participantsRouter.post("/", async (req, res) => {
       status: "pending",
     });
 
-    // Also create a raffle entry
-    const { raffleEntriesTable } = await import("@workspace/db");
     await db.insert(raffleEntriesTable).values({
       participantId: participant.id,
       raffleNumber: `R-${String(participant.id).padStart(5, "0")}`,
@@ -122,17 +103,10 @@ participantsRouter.post("/", async (req, res) => {
 participantsRouter.get("/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const [participant] = await db
-      .select()
-      .from(participantsTable)
-      .where(eq(participantsTable.id, id));
-
-    if (!participant) {
-      return res.status(404).json({ error: "Participant not found" });
-    }
-
+    const [participant] = await db.select().from(participantsTable).where(eq(participantsTable.id, id));
+    if (!participant) return res.status(404).json({ error: "Participant not found" });
     res.json(participant);
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: "Failed to get participant" });
   }
 });
@@ -142,9 +116,7 @@ participantsRouter.patch("/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     const parsed = UpdateParticipantBody.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
+    if (!parsed.success) return res.status(400).json({ error: "Invalid data" });
 
     const [participant] = await db
       .update(participantsTable)
@@ -152,13 +124,21 @@ participantsRouter.patch("/:id", async (req, res) => {
       .where(eq(participantsTable.id, id))
       .returning();
 
-    if (!participant) {
-      return res.status(404).json({ error: "Participant not found" });
-    }
-
+    if (!participant) return res.status(404).json({ error: "Participant not found" });
     res.json(participant);
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: "Failed to update participant" });
+  }
+});
+
+// DELETE /participants/:id
+participantsRouter.delete("/:id", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(participantsTable).where(eq(participantsTable.id, id));
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: "Failed to delete participant" });
   }
 });
 
@@ -166,30 +146,15 @@ participantsRouter.patch("/:id", async (req, res) => {
 participantsRouter.post("/:id/approve", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const [participant] = await db
-      .update(participantsTable)
-      .set({ status: "approved", updatedAt: new Date() })
-      .where(eq(participantsTable.id, id))
-      .returning();
-
-    if (!participant) {
-      return res.status(404).json({ error: "Participant not found" });
-    }
-
-    // Also approve their payment
-    await db
-      .update(paymentsTable)
-      .set({ status: "approved", verifiedAt: new Date() })
-      .where(eq(paymentsTable.participantId, id));
-
+    await db.update(paymentsTable).set({ status: "approved", verifiedAt: new Date() }).where(eq(paymentsTable.participantId, id));
     const [updated] = await db
       .update(participantsTable)
-      .set({ paymentStatus: "approved", updatedAt: new Date() })
+      .set({ status: "approved", paymentStatus: "approved", rejectionReason: null, updatedAt: new Date() })
       .where(eq(participantsTable.id, id))
       .returning();
-
+    if (!updated) return res.status(404).json({ error: "Participant not found" });
     res.json(updated);
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: "Failed to approve participant" });
   }
 });
@@ -198,19 +163,65 @@ participantsRouter.post("/:id/approve", async (req, res) => {
 participantsRouter.post("/:id/reject", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const [participant] = await db
+    const parsed = RejectParticipantBody.safeParse(req.body ?? {});
+    const reason = parsed.success ? (parsed.data.reason ?? null) : null;
+
+    const [updated] = await db
       .update(participantsTable)
-      .set({ status: "rejected", paymentStatus: "rejected", updatedAt: new Date() })
+      .set({ status: "rejected", paymentStatus: "rejected", rejectionReason: reason, updatedAt: new Date() })
       .where(eq(participantsTable.id, id))
       .returning();
+    if (!updated) return res.status(404).json({ error: "Participant not found" });
 
-    if (!participant) {
-      return res.status(404).json({ error: "Participant not found" });
-    }
-
-    res.json(participant);
-  } catch (err) {
+    await db.update(paymentsTable).set({ status: "rejected" }).where(eq(paymentsTable.participantId, id));
+    res.json(updated);
+  } catch {
     res.status(500).json({ error: "Failed to reject participant" });
+  }
+});
+
+// POST /participants/:id/resubmit
+participantsRouter.post("/:id/resubmit", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const parsed = ResubmitPaymentBody.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid data" });
+
+    const [updated] = await db
+      .update(participantsTable)
+      .set({ status: "pending", paymentStatus: "pending", rejectionReason: null, receiptUrl: parsed.data.receiptUrl, updatedAt: new Date() })
+      .where(eq(participantsTable.id, id))
+      .returning();
+    if (!updated) return res.status(404).json({ error: "Participant not found" });
+
+    await db.update(paymentsTable).set({ status: "pending", receiptUrl: parsed.data.receiptUrl }).where(eq(paymentsTable.participantId, id));
+    res.json(updated);
+  } catch {
+    res.status(500).json({ error: "Failed to resubmit" });
+  }
+});
+
+// POST /participants/:id/transfer-category
+participantsRouter.post("/:id/transfer-category", async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const parsed = TransferCategoryBody.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid data" });
+
+    const categoryFees: Record<string, number> = { "3KM": 500, "5KM": 700, "10KM": 900, VIP: 1500 };
+    const newFee = categoryFees[parsed.data.category] ?? 500;
+
+    const [updated] = await db
+      .update(participantsTable)
+      .set({ category: parsed.data.category, updatedAt: new Date() })
+      .where(eq(participantsTable.id, id))
+      .returning();
+    if (!updated) return res.status(404).json({ error: "Participant not found" });
+
+    await db.update(paymentsTable).set({ amount: String(newFee) }).where(eq(paymentsTable.participantId, id));
+    res.json(updated);
+  } catch {
+    res.status(500).json({ error: "Failed to transfer category" });
   }
 });
 
@@ -219,22 +230,16 @@ participantsRouter.post("/:id/assign-bib", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     const parsed = AssignBibBody.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: "Invalid data" });
-    }
+    if (!parsed.success) return res.status(400).json({ error: "Invalid data" });
 
-    const [participant] = await db
+    const [updated] = await db
       .update(participantsTable)
       .set({ bibNumber: parsed.data.bibNumber, updatedAt: new Date() })
       .where(eq(participantsTable.id, id))
       .returning();
-
-    if (!participant) {
-      return res.status(404).json({ error: "Participant not found" });
-    }
-
-    res.json(participant);
-  } catch (err) {
+    if (!updated) return res.status(404).json({ error: "Participant not found" });
+    res.json(updated);
+  } catch {
     res.status(500).json({ error: "Failed to assign bib" });
   }
 });

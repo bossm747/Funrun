@@ -1,21 +1,77 @@
+import { useState } from "react";
 import { useParams, Link } from "wouter";
-import { QRCodeSVG } from "qrcode.react"; // Will need to run packager for this if we want real QR, but let's use a standard div pattern for now or just generic if we can't. Wait, I will just build a styled generic QR placeholder to avoid package issues.
-import { useGetParticipant } from "@workspace/api-client-react";
+import { useGetParticipant, useUpdateParticipant, useResubmitPayment, useGenerateCertificate, useListAnnouncements } from "@workspace/api-client-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Download, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Download, AlertCircle, CheckCircle2, Clock, Edit, Award, Bell } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 import logoPng from "@assets/IMG_6497_Background_Removed_1782533412177.png";
 
 export default function ParticipantDashboard() {
   const params = useParams();
   const id = parseInt(params.id || "0");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: participant, isLoading, isError } = useGetParticipant(id, {
     query: { enabled: !!id }
   });
+
+  const { data: announcements } = useListAnnouncements();
+
+  const updateMutation = useUpdateParticipant();
+  const resubmitMutation = useResubmitPayment();
+  const generateCertMutation = useGenerateCertificate();
+
+  const [receiptUrl, setReceiptUrl] = useState("");
+  const [certUrl, setCertUrl] = useState<string | null>(null);
+
+  const handleResubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!receiptUrl) return;
+    resubmitMutation.mutate({ id, data: { receiptUrl } }, {
+      onSuccess: () => {
+        toast({ title: "Payment resubmitted successfully" });
+        setReceiptUrl("");
+        queryClient.invalidateQueries({ queryKey: [`/api/participants/${id}`] });
+      }
+    });
+  };
+
+  const handleUpdateProfile = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const data = {
+      fullName: fd.get("fullName") as string,
+      mobile: fd.get("mobile") as string,
+      address: fd.get("address") as string,
+      shirtSize: fd.get("shirtSize") as string,
+      emergencyName: fd.get("emergencyName") as string,
+      emergencyRelationship: fd.get("emergencyRelationship") as string,
+      emergencyNumber: fd.get("emergencyNumber") as string,
+    };
+    updateMutation.mutate({ id, data }, {
+      onSuccess: () => {
+        toast({ title: "Profile updated successfully" });
+        queryClient.invalidateQueries({ queryKey: [`/api/participants/${id}`] });
+      }
+    });
+  };
+
+  const handleGenerateCert = () => {
+    generateCertMutation.mutate({ participantId: id }, {
+      onSuccess: (res) => {
+        toast({ title: "Certificate generated!" });
+        setCertUrl(res.certificateUrl || null);
+      }
+    });
+  };
 
   if (isLoading) {
     return (
@@ -123,6 +179,54 @@ export default function ParticipantDashboard() {
 
             {/* Details */}
             <div className="md:col-span-2 space-y-6">
+              {participant.status === 'rejected' && (
+                <div className="bg-red-500/10 border-2 border-red-500 rounded-xl p-6 text-red-500">
+                  <div className="flex items-center gap-3 mb-4">
+                    <AlertCircle className="w-8 h-8" />
+                    <h3 className="text-xl font-bold">Registration Rejected</h3>
+                  </div>
+                  {participant.rejectionReason && (
+                    <p className="mb-4">Reason: {participant.rejectionReason}</p>
+                  )}
+                  <form onSubmit={handleResubmit} className="bg-background p-4 rounded-lg flex gap-4 items-end mt-4">
+                    <div className="flex-1 space-y-2">
+                      <label className="text-sm font-medium text-foreground">Provide new payment receipt URL</label>
+                      <Input 
+                        placeholder="https://..." 
+                        value={receiptUrl}
+                        onChange={e => setReceiptUrl(e.target.value)}
+                        required
+                        className="bg-transparent"
+                      />
+                    </div>
+                    <Button type="submit" disabled={resubmitMutation.isPending} className="bg-red-500 hover:bg-red-600 text-white">
+                      Resubmit Payment
+                    </Button>
+                  </form>
+                </div>
+              )}
+
+              {participant.checkedIn && (
+                <div className="bg-gradient-to-r from-primary/20 to-primary/5 border border-primary/30 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <div className="bg-primary/20 p-3 rounded-full">
+                      <Award className="w-8 h-8 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-primary">Finisher Certificate Available</h3>
+                      <p className="text-sm text-muted-foreground">Congratulations on completing the race!</p>
+                    </div>
+                  </div>
+                  {certUrl ? (
+                    <Button asChild className="shrink-0"><a href={certUrl} target="_blank" rel="noreferrer"><Download className="w-4 h-4 mr-2" /> Download</a></Button>
+                  ) : (
+                    <Button onClick={handleGenerateCert} disabled={generateCertMutation.isPending} className="shrink-0">
+                      Generate Certificate
+                    </Button>
+                  )}
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-4">
                 <Card className="bg-card/50">
                   <CardHeader className="pb-2">
@@ -153,8 +257,32 @@ export default function ParticipantDashboard() {
               </div>
 
               <Card>
-                <CardHeader>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle>Registration Details</CardTitle>
+                  {participant.status === 'pending' && (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="ghost" size="sm" className="text-primary hover:text-primary"><Edit className="w-4 h-4 mr-2" /> Edit</Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Edit Profile</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={handleUpdateProfile} className="space-y-4 pt-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2"><label className="text-sm">Full Name</label><Input name="fullName" defaultValue={participant.fullName} /></div>
+                            <div className="space-y-2"><label className="text-sm">Mobile</label><Input name="mobile" defaultValue={participant.mobile} /></div>
+                            <div className="col-span-2 space-y-2"><label className="text-sm">Address</label><Input name="address" defaultValue={participant.address} /></div>
+                            <div className="col-span-2 space-y-2"><label className="text-sm">Shirt Size</label><Input name="shirtSize" defaultValue={participant.shirtSize} /></div>
+                            <div className="space-y-2"><label className="text-sm">Emergency Name</label><Input name="emergencyName" defaultValue={participant.emergencyName} /></div>
+                            <div className="space-y-2"><label className="text-sm">Emergency Rel.</label><Input name="emergencyRelationship" defaultValue={participant.emergencyRelationship} /></div>
+                            <div className="col-span-2 space-y-2"><label className="text-sm">Emergency No.</label><Input name="emergencyNumber" defaultValue={participant.emergencyNumber} /></div>
+                          </div>
+                          <Button type="submit" className="w-full" disabled={updateMutation.isPending}>Save Changes</Button>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -183,13 +311,35 @@ export default function ParticipantDashboard() {
               </Card>
 
               {participant.status === 'pending' && (
-                <div className="bg-accent/10 border border-accent/20 rounded-lg p-4 flex gap-4">
-                  <AlertCircle className="text-accent w-6 h-6 shrink-0" />
+                <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 flex gap-4">
+                  <AlertCircle className="text-yellow-500 w-6 h-6 shrink-0" />
                   <div>
-                    <h4 className="font-bold text-accent">Registration Pending Review</h4>
+                    <h4 className="font-bold text-yellow-500">Your registration is under review</h4>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Your registration is currently under review. If you selected GCash or Bank Transfer, make sure your payment receipt is uploaded. You will receive an email once approved.
+                      We'll notify you once approved. Make sure your payment receipt is uploaded if using GCash or Bank Transfer.
                     </p>
+                  </div>
+                </div>
+              )}
+
+              {announcements && announcements.length > 0 && (
+                <div className="mt-12">
+                  <h3 className="text-xl font-bold flex items-center gap-2 mb-6"><Bell className="w-5 h-5 text-primary" /> Latest Updates</h3>
+                  <div className="space-y-4">
+                    {announcements.slice(0, 3).map((a) => (
+                      <Card key={a.id} className="bg-card">
+                        <CardHeader className="py-4">
+                          <div className="flex justify-between items-start">
+                            <CardTitle className="text-lg">{a.title}</CardTitle>
+                            {a.priority === 'high' && <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-bold">URGENT</span>}
+                          </div>
+                          <p className="text-xs text-muted-foreground">{new Date(a.createdAt).toLocaleDateString()}</p>
+                        </CardHeader>
+                        <CardContent className="pb-4 text-sm text-muted-foreground whitespace-pre-wrap">
+                          {a.content}
+                        </CardContent>
+                      </Card>
+                    ))}
                   </div>
                 </div>
               )}

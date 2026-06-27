@@ -1,0 +1,527 @@
+For this project, I recommend designing the system around three journeys instead of just two:
+
+1. Participant Journey (Public/User)
+2. Event Staff Journey (Operations)
+3. Admin Journey (Management)
+
+This separation matches how actual race organizers operate and will make the system easier to build and maintain.
+
+⸻
+
+1. Participant Journey
+
+Discovery
+
+Social Media
+       │
+       ▼
+Landing Page
+       │
+       ▼
+View Event Details
+
+User can:
+
+* View event overview
+* Read charity mission
+* See sponsors
+* View race categories
+* View race kit
+* View venue
+* View FAQ
+
+⸻
+
+Registration
+
+Register Now
+      │
+      ▼
+Personal Information
+      │
+      ▼
+Emergency Contact
+      │
+      ▼
+Choose Category
+      │
+      ▼
+Select Shirt Size
+      │
+      ▼
+Payment Method
+      │
+      ▼
+Upload Payment Proof
+      │
+      ▼
+Accept Waiver
+      │
+      ▼
+Submit Registration
+
+System generates:
+
+* Registration Number
+* Pending Status
+* Temporary QR Reference
+
+⸻
+
+Waiting for Approval
+
+Registration Submitted
+        │
+        ▼
+Pending Review
+        │
+        ▼
+Admin Reviews
+
+Possible outcomes:
+
+Approved
+
+Payment Approved
+↓
+Bib Assigned
+↓
+Official QR Pass Generated
+↓
+Confirmation SMS
+↓
+Confirmation Email
+
+⸻
+
+Rejected
+
+Rejected
+↓
+Reason Displayed
+↓
+Upload New Receipt
+↓
+Resubmit
+
+⸻
+
+Participant Dashboard
+
+Login
+
+Shows
+
+Welcome Marc
+Registration Status
+Payment Status
+Countdown
+Race Category
+Bib Number
+Race Pass
+
+Actions
+
+* Download QR
+* Download Receipt
+* Edit profile (until approved)
+* View Event Updates
+* View Venue Map
+* View Race Kit
+* View Schedule
+
+⸻
+
+Event Day
+
+Arrive
+↓
+Open QR
+↓
+QR Scan
+↓
+Check-in Success
+↓
+Receive Race Kit
+↓
+Join Race
+
+⸻
+
+After Race
+
+Race Finished
+↓
+Certificate Available
+↓
+Download Certificate
+↓
+Photo Gallery
+↓
+Leaderboard
+↓
+Feedback
+
+⸻
+
+2. Event Staff Journey
+
+⸻
+
+Staff Login
+
+Login
+↓
+Dashboard
+
+⸻
+
+Morning Operations
+
+View
+
+* Participants Today
+* Pending Check-ins
+* Race Categories
+* Walk-in Registrations
+* Payment Queue
+
+⸻
+
+Check-in
+
+Open Scanner
+↓
+Scan QR
+↓
+Participant Found
+
+Display
+
+Name
+Category
+Bib
+Payment
+Status
+
+Buttons
+
+CHECK IN
+NOT FOUND
+MANUAL CHECK IN
+
+⸻
+
+Manual Search
+
+Search
+
+* Name
+* Mobile
+* Bib Number
+
+⸻
+
+Race Kit Distribution
+
+Checked In
+↓
+Issue Kit
+↓
+Confirm Release
+↓
+Print Replacement Bib (if needed)
+
+⸻
+
+Incident
+
+Record
+
+* Lost Bib
+* Wrong Shirt Size
+* Medical
+* Duplicate Check-in
+
+⸻
+
+3. Admin Journey
+
+⸻
+
+Login
+
+Admin Login
+↓
+Dashboard
+
+⸻
+
+Dashboard
+
+Cards
+
+Participants
+Revenue
+Pending Payments
+Today's Check-ins
+Sponsors
+Categories
+
+Charts
+
+Registrations
+Revenue
+Payment Methods
+Category Distribution
+
+⸻
+
+Registration Management
+
+Participant List
+
+Search
+
+Filter
+
+Sort
+
+Export
+
+⸻
+
+Open Participant
+
+Shows
+
+Personal Info
+Emergency Contact
+Payment
+Category
+Receipt
+Waiver
+
+Buttons
+
+Approve
+Reject
+Edit
+Transfer Category
+Assign Bib
+Delete
+
+⸻
+
+Payment Approval
+
+Pending Payment
+↓
+View Receipt
+↓
+Verify
+↓
+Approve
+↓
+Generate Bib
+↓
+Generate QR
+↓
+Notify Participant
+
+⸻
+
+Bib Generator
+
+Generate
+↓
+0001
+0002
+0003
+
+Options
+
+* Regenerate
+* Manual Override
+* Print
+
+⸻
+
+QR Management
+
+View
+
+* Active
+* Checked-in
+* Invalid
+* Duplicate
+
+⸻
+
+Announcements
+
+Create
+
+Title
+Description
+Audience
+
+Send
+
+* Push
+* SMS
+* Email
+
+⸻
+
+Sponsors
+
+Manage
+
+* Logos
+* Packages
+* Homepage Visibility
+* Analytics
+
+⸻
+
+Merchandise
+
+Inventory
+
+Singlets
+Caps
+Medals
+Neck Tubes
+
+Track
+
+* Released
+* Remaining
+* Reserved
+
+⸻
+
+Raffle
+
+Generate Numbers
+
+Assign Entries
+
+Random Draw
+
+Winner History
+
+⸻
+
+Certificates
+
+Generate
+
+Download
+
+Regenerate
+
+Bulk Generate
+
+⸻
+
+Reports
+
+Export
+
+Participants
+Revenue
+Payments
+Check-ins
+Shirt Sizes
+Bib Numbers
+Sponsors
+Certificates
+
+Formats
+
+* Excel
+* CSV
+* PDF
+
+⸻
+
+Complete System Flow
+
+Visitor
+   │
+   ▼
+Landing Page
+   │
+   ▼
+Register
+   │
+   ▼
+Payment
+   │
+   ▼
+Pending Approval
+   │
+   ▼
+Admin Reviews
+   │
+ ┌─┴──────────────┐
+ │                │
+ ▼                ▼
+Approved      Rejected
+ │                │
+ ▼                ▼
+QR Pass       Upload New Receipt
+ │
+ ▼
+Event Day
+ │
+ ▼
+QR Check-in
+ │
+ ▼
+Race Kit
+ │
+ ▼
+Run Event
+ │
+ ▼
+Finish
+ │
+ ▼
+Certificate
+ │
+ ▼
+Feedback
+
+Admin Operations Flow
+
+Dashboard
+    │
+    ├── Participants
+    │       ├── Approve / Reject
+    │       ├── Assign Bib
+    │       └── Generate QR
+    │
+    ├── Payments
+    │       ├── Verify
+    │       └── Approve
+    │
+    ├── Event Operations
+    │       ├── QR Check-in
+    │       ├── Race Kit Distribution
+    │       └── Incident Logging
+    │
+    ├── Communication
+    │       ├── SMS
+    │       ├── Email
+    │       └── Push Notifications
+    │
+    ├── Sponsors & Merchandise
+    │
+    ├── Certificates & Raffle
+    │
+    └── Reports & Analytics
+
+This journey aligns with your PRD while also reflecting the actual workflow of a race organizer—from participant registration and payment validation, through event-day operations, to post-event certificate issuance and reporting. It provides a clear blueprint for both the user experience and the administrative processes.

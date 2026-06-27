@@ -43,9 +43,11 @@ export const ListParticipantsResponseItem = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -92,9 +94,11 @@ export const CreateParticipantResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -127,9 +131,11 @@ export const GetParticipantResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -176,14 +182,28 @@ export const UpdateParticipantResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Delete a participant
+ */
+export const DeleteParticipantParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteParticipantResponse = zod.object({
+  "success": zod.boolean()
 })
 
 
@@ -211,9 +231,11 @@ export const ApproveParticipantResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -223,10 +245,14 @@ export const ApproveParticipantResponse = zod.object({
 
 
 /**
- * @summary Reject a participant registration
+ * @summary Reject a participant registration with optional reason
  */
 export const RejectParticipantParams = zod.object({
   "id": zod.coerce.number()
+})
+
+export const RejectParticipantBody = zod.object({
+  "reason": zod.string().nullish()
 })
 
 export const RejectParticipantResponse = zod.object({
@@ -246,9 +272,93 @@ export const RejectParticipantResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
+  "waiverSigned": zod.boolean().optional(),
+  "receiptUrl": zod.string().nullish(),
+  "qrCode": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Resubmit payment after rejection
+ */
+export const ResubmitPaymentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ResubmitPaymentBody = zod.object({
+  "receiptUrl": zod.string()
+})
+
+export const ResubmitPaymentResponse = zod.object({
+  "id": zod.number(),
+  "registrationNumber": zod.string().nullish(),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "mobile": zod.string(),
+  "gender": zod.string(),
+  "birthday": zod.string(),
+  "address": zod.string(),
+  "category": zod.string(),
+  "shirtSize": zod.string(),
+  "emergencyName": zod.string().optional(),
+  "emergencyRelationship": zod.string().optional(),
+  "emergencyNumber": zod.string().optional(),
+  "paymentMethod": zod.string(),
+  "paymentStatus": zod.string(),
+  "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
+  "bibNumber": zod.string().nullish(),
+  "checkedIn": zod.boolean().optional(),
+  "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
+  "waiverSigned": zod.boolean().optional(),
+  "receiptUrl": zod.string().nullish(),
+  "qrCode": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Transfer participant to a different category
+ */
+export const TransferCategoryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const TransferCategoryBody = zod.object({
+  "category": zod.string()
+})
+
+export const TransferCategoryResponse = zod.object({
+  "id": zod.number(),
+  "registrationNumber": zod.string().nullish(),
+  "fullName": zod.string(),
+  "email": zod.string(),
+  "mobile": zod.string(),
+  "gender": zod.string(),
+  "birthday": zod.string(),
+  "address": zod.string(),
+  "category": zod.string(),
+  "shirtSize": zod.string(),
+  "emergencyName": zod.string().optional(),
+  "emergencyRelationship": zod.string().optional(),
+  "emergencyNumber": zod.string().optional(),
+  "paymentMethod": zod.string(),
+  "paymentStatus": zod.string(),
+  "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
+  "bibNumber": zod.string().nullish(),
+  "checkedIn": zod.boolean().optional(),
+  "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -285,9 +395,11 @@ export const AssignBibResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -429,9 +541,11 @@ export const CreateCheckinResponse = zod.object({
   "paymentMethod": zod.string(),
   "paymentStatus": zod.string(),
   "status": zod.string(),
+  "rejectionReason": zod.string().nullish(),
   "bibNumber": zod.string().nullish(),
   "checkedIn": zod.boolean().optional(),
   "checkedInAt": zod.string().nullish(),
+  "kitIssued": zod.boolean().optional(),
   "waiverSigned": zod.boolean().optional(),
   "receiptUrl": zod.string().nullish(),
   "qrCode": zod.string().nullish(),
@@ -439,6 +553,129 @@ export const CreateCheckinResponse = zod.object({
   "updatedAt": zod.string().nullish()
 }).optional(),
   "alreadyCheckedIn": zod.boolean().optional()
+})
+
+
+/**
+ * @summary List all incidents
+ */
+export const ListIncidentsResponseItem = zod.object({
+  "id": zod.number(),
+  "participantId": zod.number().nullish(),
+  "participantName": zod.string().nullish(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListIncidentsResponse = zod.array(ListIncidentsResponseItem)
+
+
+/**
+ * @summary Log an incident
+ */
+export const CreateIncidentBody = zod.object({
+  "participantId": zod.number().nullish(),
+  "type": zod.string(),
+  "description": zod.string()
+})
+
+export const CreateIncidentResponse = zod.object({
+  "id": zod.number(),
+  "participantId": zod.number().nullish(),
+  "participantName": zod.string().nullish(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "resolvedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List all merchandise inventory items
+ */
+export const ListMerchandiseResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "totalStock": zod.number(),
+  "released": zod.number(),
+  "reserved": zod.number(),
+  "remaining": zod.number().optional()
+})
+export const ListMerchandiseResponse = zod.array(ListMerchandiseResponseItem)
+
+
+/**
+ * @summary Record release of a merchandise item (race kit distribution)
+ */
+export const ReleaseMerchandiseParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ReleaseMerchandiseBody = zod.object({
+  "quantity": zod.number(),
+  "participantId": zod.number().nullish()
+})
+
+export const ReleaseMerchandiseResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "totalStock": zod.number(),
+  "released": zod.number(),
+  "reserved": zod.number(),
+  "remaining": zod.number().optional()
+})
+
+
+/**
+ * @summary List all generated certificates
+ */
+export const ListCertificatesResponseItem = zod.object({
+  "id": zod.number(),
+  "participantId": zod.number(),
+  "participantName": zod.string(),
+  "category": zod.string(),
+  "finishTime": zod.string().nullish(),
+  "generatedAt": zod.string(),
+  "downloadUrl": zod.string().nullish()
+})
+export const ListCertificatesResponse = zod.array(ListCertificatesResponseItem)
+
+
+/**
+ * @summary Generate a certificate for a participant
+ */
+export const GenerateCertificateParams = zod.object({
+  "participantId": zod.coerce.number()
+})
+
+export const GenerateCertificateResponse = zod.object({
+  "id": zod.number(),
+  "participantId": zod.number(),
+  "participantName": zod.string(),
+  "category": zod.string(),
+  "finishTime": zod.string().nullish(),
+  "generatedAt": zod.string(),
+  "downloadUrl": zod.string().nullish()
+})
+
+
+/**
+ * @summary Morning operations overview for event staff
+ */
+export const GetStaffOverviewResponse = zod.object({
+  "totalToday": zod.number(),
+  "pendingCheckins": zod.number(),
+  "checkedIn": zod.number(),
+  "walkInCount": zod.number(),
+  "pendingPayments": zod.number(),
+  "categoryBreakdown": zod.array(zod.object({
+  "category": zod.string(),
+  "total": zod.number(),
+  "checkedIn": zod.number()
+}))
 })
 
 

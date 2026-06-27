@@ -14,6 +14,7 @@ export function Navbar() {
           </div>
         </Link>
         <div className="hidden md:flex items-center gap-8">
+          <Link href="/staff" className="text-sm font-medium text-accent hover:text-accent/80 transition-colors">Staff Portal</Link>
           <Link href="/#about" className="text-sm font-medium hover:text-primary transition-colors">About</Link>
           <Link href="/#categories" className="text-sm font-medium hover:text-primary transition-colors">Categories</Link>
           <Link href="/#schedule" className="text-sm font-medium hover:text-primary transition-colors">Schedule</Link>

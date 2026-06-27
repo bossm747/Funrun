@@ -7,6 +7,10 @@ import { statsRouter } from "./stats";
 import { announcementsRouter } from "./announcements";
 import { sponsorsRouter } from "./sponsors";
 import { raffleRouter } from "./raffle";
+import { incidentsRouter } from "./incidents";
+import { merchandiseRouter } from "./merchandise";
+import { certificatesRouter } from "./certificates";
+import { staffRouter } from "./staff";
 
 const router: IRouter = Router();
 
@@ -18,5 +22,9 @@ router.use("/stats", statsRouter);
 router.use("/announcements", announcementsRouter);
 router.use("/sponsors", sponsorsRouter);
 router.use("/raffle", raffleRouter);
+router.use("/incidents", incidentsRouter);
+router.use("/merchandise", merchandiseRouter);
+router.use("/certificates", certificatesRouter);
+router.use("/staff", staffRouter);
 
 export default router;

@@ -25,10 +25,13 @@ export interface Participant {
   paymentStatus: string;
   status: string;
   /** @nullable */
+  rejectionReason?: string | null;
+  /** @nullable */
   bibNumber?: string | null;
   checkedIn?: boolean;
   /** @nullable */
   checkedInAt?: string | null;
+  kitIssued?: boolean;
   waiverSigned?: boolean;
   /** @nullable */
   receiptUrl?: string | null;
