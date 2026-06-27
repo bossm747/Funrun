@@ -14,8 +14,8 @@ export default function StaffDashboard() {
     return <div className="p-8 text-center text-muted-foreground">Loading dashboard...</div>;
   }
 
-  const checkedInPercent = overview.totalParticipants > 0 
-    ? (overview.totalCheckedIn / overview.totalParticipants) * 100 
+  const checkedInPercent = overview.totalToday > 0 
+    ? (overview.checkedIn / overview.totalToday) * 100 
     : 0;
 
   return (
@@ -33,7 +33,7 @@ export default function StaffDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{overview.totalParticipants}</div>
+            <div className="text-3xl font-bold">{overview.totalToday}</div>
           </CardContent>
         </Card>
         
@@ -44,8 +44,8 @@ export default function StaffDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-400">{overview.totalCheckedIn}</div>
-            <Progress value={checkedInPercent} className="h-1.5 mt-2 bg-green-950" indicatorColor="bg-green-500" />
+            <div className="text-3xl font-bold text-green-400">{overview.checkedIn}</div>
+            <Progress value={checkedInPercent} className="h-1.5 mt-2 [&>div]:bg-green-500 bg-green-950" />
           </CardContent>
         </Card>
         

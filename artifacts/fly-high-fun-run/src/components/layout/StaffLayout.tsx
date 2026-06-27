@@ -43,8 +43,8 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         
-        <div className="hidden md:flex px-6 py-3 border-b border-white/10 bg-white/5">
-          <span className="text-sm font-mono text-muted-foreground w-full text-center">
+        <div className="hidden md:flex px-6 py-3 border-b border-white/10 bg-white/10">
+          <span className="text-sm font-mono text-foreground/80 w-full text-center">
             {time.toLocaleTimeString()}
           </span>
         </div>
@@ -60,11 +60,11 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`flex items-center gap-3 px-3 py-3 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive 
-                      ? "bg-primary/10 text-primary" 
-                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                      ? "bg-primary/15 text-primary" 
+                      : "text-foreground/70 hover:bg-white/10 hover:text-foreground"
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                  <Icon className={`w-5 h-5 ${isActive ? "text-primary" : "text-foreground/60"}`} />
                   {item.label}
                 </Link>
               );
@@ -73,7 +73,7 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
         </div>
         
         <div className="hidden md:block p-4 border-t border-white/10">
-          <Link href="/" className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-white/5">
+          <Link href="/" className="flex items-center gap-3 px-3 py-3 text-sm font-medium text-foreground/60 hover:text-foreground transition-colors rounded-md hover:bg-white/10">
             <LogOut className="w-5 h-5" />
             Exit Portal
           </Link>

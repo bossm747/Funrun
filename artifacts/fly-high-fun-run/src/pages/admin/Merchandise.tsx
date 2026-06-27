@@ -73,26 +73,26 @@ export default function Merchandise() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-4 gap-2 text-center text-sm">
-                      <div className="bg-white/5 p-2 rounded">
-                        <div className="text-muted-foreground text-xs">Total</div>
+                      <div className="bg-white/10 p-2 rounded">
+                        <div className="text-foreground/60 text-xs font-medium">Total</div>
                         <div className="font-bold">{item.totalStock}</div>
                       </div>
-                      <div className="bg-white/5 p-2 rounded">
-                        <div className="text-muted-foreground text-xs">Rsvrd</div>
-                        <div className="font-bold text-yellow-500">{item.reserved}</div>
+                      <div className="bg-white/10 p-2 rounded">
+                        <div className="text-foreground/60 text-xs font-medium">Rsvrd</div>
+                        <div className="font-bold text-yellow-400">{item.reserved}</div>
                       </div>
-                      <div className="bg-white/5 p-2 rounded">
-                        <div className="text-muted-foreground text-xs">Rlsd</div>
-                        <div className="font-bold text-green-500">{item.released}</div>
+                      <div className="bg-white/10 p-2 rounded">
+                        <div className="text-foreground/60 text-xs font-medium">Rlsd</div>
+                        <div className="font-bold text-green-400">{item.released}</div>
                       </div>
-                      <div className="bg-white/5 p-2 rounded">
-                        <div className="text-muted-foreground text-xs">Rmng</div>
+                      <div className="bg-white/10 p-2 rounded">
+                        <div className="text-foreground/60 text-xs font-medium">Rmng</div>
                         <div className="font-bold text-primary">{remaining}</div>
                       </div>
                     </div>
                     
                     <div className="space-y-1">
-                      <div className="flex justify-between text-xs text-muted-foreground">
+                      <div className="flex justify-between text-xs text-foreground/60">
                         <span>Released</span>
                         <span>{Math.round(releasedPercent)}%</span>
                       </div>
